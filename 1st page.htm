@@ -3,35 +3,216 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reader</title>
+    <meta name="theme-color" content="#102c2d">
+
+    <title>A Little Christmas Surprise 🎄</title>
+
     <link rel="stylesheet" href="web.css">
 </head>
+
 <body>
-   <!--
-    <div class="main">
-       <h2>Quite-nook</h2>
+
+    <!-- Christmas Background -->
+    <div class="background-glow"></div>
+
+    <!-- Hanging Christmas Lights -->
+    <div class="lights">
+        <div class="light-wire"></div>
+
+        <span class="bulb red"></span>
+        <span class="bulb gold"></span>
+        <span class="bulb green"></span>
+        <span class="bulb pink"></span>
+        <span class="bulb blue"></span>
+        <span class="bulb gold"></span>
+        <span class="bulb red"></span>
+        <span class="bulb green"></span>
+        <span class="bulb pink"></span>
+        <span class="bulb blue"></span>
     </div>
 
-    <div class="intro">
-        <div class="intro--1">
-           <p>
-              It's a quite place to read and feel.
-           </p>
-        </div>
-        <div class="intro--2">
-           <p>
-             
-           </p>
-        </div>
-        <div class="intro--3">
-           <p>
-             
-           </p>
-        </div>
-    </div>
-   -->
-   <canvas id="ocean"></canvas>
+    <!-- Snow -->
+    <div id="snow-container"></div>
 
-  <script src="web.js"></script>
+    <main class="main-container">
+
+        <!-- FIRST PAGE -->
+        <section id="welcome-page" class="page active">
+
+            <div class="welcome-text">
+                <p class="eyebrow">A LITTLE CHRISTMAS SURPRISE</p>
+
+                <h1>MERRY KUSURIMUS</h1>
+
+                <p class="late-wish">
+                    Sorry late wish ho gya 🤍
+                </p>
+            </div>
+
+            <!-- Gift Box -->
+            <div class="gift-area">
+
+                <div class="tap-text">
+                    <span>tap it</span>
+                    <span class="tap-arrow">↘</span>
+                </div>
+
+                <button
+                    class="gift"
+                    id="gift-button"
+                    aria-label="Open your Christmas gift"
+                >
+
+                    <div class="gift-lid">
+                        <div class="ribbon lid-ribbon"></div>
+                        <div class="bow">
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="gift-body">
+                        <div class="ribbon body-ribbon"></div>
+                    </div>
+
+                    <div class="gift-shadow"></div>
+
+                </button>
+
+            </div>
+
+            <p class="bottom-hint">
+                There's something special inside for you ✨
+            </p>
+
+        </section>
+
+
+        <!-- SECOND PAGE -->
+        <section id="surprise-page" class="page">
+
+            <p class="eyebrow">YOUR LITTLE SURPRISE IS HERE</p>
+
+            <h2 class="cat-heading">
+                Someone came to celebrate! 🐾
+            </h2>
+
+            <div class="cat-stage">
+
+                <div class="cat-glow"></div>
+
+                <!-- Add your dancing-cat.gif in assets -->
+                <img
+                    src="christmas-cat-cat-dance.gif"
+                    class="dancing-cat"
+                    alt="A cute cat dancing in a Santa hat"
+                    id="cat-image"
+                >
+
+                <div class="cat-fallback" id="cat-fallback">
+                    <span>🐈</span>
+                    <span class="santa-hat">🎅</span>
+                    <small>Our little Christmas dancer!</small>
+                </div>
+
+                <div class="cat-sparkle sparkle-one">✦</div>
+                <div class="cat-sparkle sparkle-two">✧</div>
+                <div class="cat-sparkle sparkle-three">✦</div>
+
+            </div>
+
+            <p class="cat-caption">
+                A little dance by our dancer
+            </p>
+
+            <button id="letter-button" class="main-button hidden">
+                Click Me ✨
+            </button>
+
+
+        </section>
+
+
+        <!-- THIRD PAGE -->
+        <section id="letter-page" class="page">
+
+            <p class="eyebrow">A LETTER JUST FOR YOU</p>
+
+            <h2 class="letter-heading">A little note 💌</h2>
+
+            <div class="letter-scene">
+
+                <!-- Letter Envelope -->
+                <div class="envelope" id="envelope">
+
+                    <div class="envelope-back"></div>
+
+                    <article class="letter-paper" id="letter-paper">
+
+                        <div class="paper-content">
+
+                            <div class="paper-decoration">❄ ✦ ❄</div>
+
+                            <h3>Merry Kusurimus</h3>
+
+                            <div class="paper-divider"></div>
+
+                            <p>
+                                Hii😊, Merry Christmas🎅🎄 and
+                                advance Happy New Year🎊👏.
+                                I wish🤞🍀 ki tum daatt dikhake
+                                haste raho👌😊. Hamesha oma🐖
+                                ke jese chilla chillla krr
+                                haso😊, kush raho👌. Pet
+                                bharke🤑 kana kate raho. 😊.
+                                Many Wishes🍀...
+                            </p>
+
+                            <div class="paper-footer">
+                                Last time pani kab piya tha?🤨
+                                <br>
+                                pani piyo jao🚿
+                                <br>
+                                Be Hydrated😊 ✨
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                    <div class="envelope-front"></div>
+
+                    <div class="envelope-flap"></div>
+
+                    <div class="wax-seal">♥</div>
+
+                </div>
+
+            </div>
+
+            <p class="letter-bottom hidden" id="back-message">
+                Back krna chaho to kr sakte ho😊
+            </p>
+
+            <button id="back-button" class="back-button hidden">
+                ↶ Go Back
+            </button>
+
+        </section>
+
+    </main>
+
+
+    <!-- Christmas Music -->
+    <audio
+        id="christmas-music"
+        src="JINGLE BELLS instrumental, piano, with lyrics-tmp.mp3"
+        loop
+        preload="auto">
+    </audio>
+
+
+    <script src="web.js"></script>
+
 </body>
 </html>
