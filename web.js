@@ -1,754 +1,280 @@
-// ==========================================
-// REALISTIC GLOWING JELLYFISH ANIMATION
-// ==========================================
+/* =================================
+   ELEMENTS
+================================= */
 
-// Get canvas
-const canvas = document.getElementById("ocean");
-const ctx = canvas.getContext("2d");
+const giftButton = document.getElementById("gift-button");
 
-let W, H;
-let time = 0;
+const welcomePage = document.getElementById("welcome-page");
+const surprisePage = document.getElementById("surprise-page");
+const letterPage = document.getElementById("letter-page");
 
-const TWO_PI = Math.PI * 2;
+const letterButton = document.getElementById("letter-button");
 
-// Animation timing
-const startTime = performance.now();
+const envelope = document.getElementById("envelope");
 
-const entranceDelay = 2000;      // Wait 2 seconds
-const entranceDuration = 4000;   // Rise for 4 seconds
+const backMessage = document.getElementById("back-message");
+const backButton = document.getElementById("back-button");
 
+const music = document.getElementById("christmas-music");
 
-// ==========================================
-// CANVAS SIZE
-// ==========================================
+const snowContainer = document.getElementById("snow-container");
 
-function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-}
-
-window.addEventListener("resize", resize);
-resize();
+const catImage = document.getElementById("cat-image");
+const catFallback = document.getElementById("cat-fallback");
 
 
-// ==========================================
-// RANDOM NUMBER HELPER
-// ==========================================
+/* =================================
+   SNOW ANIMATION
+================================= */
 
-function random(min, max) {
-    return Math.random() * (max - min) + min;
-}
+function createSnow() {
 
+    const totalSnowflakes = 75;
 
-// ==========================================
-// BACKGROUND PARTICLES
-// ==========================================
+    for (let i = 0; i < totalSnowflakes; i++) {
 
-const particles = [];
+        const snow = document.createElement("span");
 
-for (let i = 0; i < 85; i++) {
-    particles.push({
-         x: Math.random(),
-        y: Math.random(),
-        size: random(0.3, 1.8),
-        speed: random(0.05, 0.25),
-        phase: random(0, TWO_PI)
-    });
-}
+        snow.className = "snowflake";
 
-function drawParticles() {
+        const size = Math.random() * 4 + 2;
 
-    for (const p of particles) {
+        snow.style.width = size + "px";
+        snow.style.height = size + "px";
 
-        const x = p.x * W;
+        snow.style.left = Math.random() * 100 + "%";
 
-        const y =
-            ((p.y * H - time * p.speed) % H + H) % H;
+        snow.style.animationDuration =
+            (Math.random() * 8 + 6) + "s";
 
-        const alpha =
-            0.2 +
-            0.25 * (1 + Math.sin(time * 0.018 + p.phase));
+        snow.style.animationDelay =
+            (Math.random() * -14) + "s";
 
-        ctx.beginPath();
-
-        ctx.arc(
-            x,
-            y,
-            p.size,
-            0,
-            TWO_PI
-        );
-
-        ctx.fillStyle =
-            `rgba(170,210,255,${alpha})`;
-
-        ctx.shadowColor = "#80bfff";
-        ctx.shadowBlur = 5;
-
-        ctx.fill();
+        snowContainer.appendChild(snow);
     }
-
-    ctx.shadowBlur = 0;
 }
 
+createSnow();
 
-// ==========================================
-// JELLYFISH BELL SHAPE
-// ==========================================
 
-function bellPath(radius, pulse) {
+/* =================================
+   CAT IMAGE FALLBACK
+================================= */
 
+catImage.addEventListener("error", () => {
 
-    ctx.bezierCurveTo(
-        -radius * 1.05,
-        -radius * (1.05 + pulse),
-        radius * 1.05,
-        -radius * (1.05 + pulse),
-        radius,
-        0
-    );
+    catImage.style.display = "none";
 
-    ctx.bezierCurveTo(
-        radius * 0.45,
-        radius * 0.22,
-        -radius * 0.45,
-        radius * 0.22,
-        -radius,
-        0
-    );
+    catFallback.style.display = "block";
 
-    ctx.closePath();
-}
+});
 
 
-// ==========================================
-// TRANSPARENT GLOWING BODY
-// ==========================================
+/* =================================
+   PAGE TRANSITION
+================================= */
 
-function drawBell() {
+function showPage(page) {
 
-    const pulse = Math.sin(time * 0.028) * 0.08;
-    const radius = 115;
+    document.querySelectorAll(".page").forEach(p => {
+        p.classList.remove("active");
+    });
 
-    ctx.save();
+    page.classList.add("active");
 
-    // Outer glow
-    const halo = ctx.createRadialGradient(
-        0, -45, 10,
-        0, -45, 150
-    );
-
-    halo.addColorStop(
-        0,
-        "rgba(120,170,255,0.12)"
-    );
-
-    halo.addColorStop(
-        0.65,
-         "rgba(70,120,255,0.08)"
-    );
-
-    halo.addColorStop(
-        1,
-        "rgba(70,120,255,0)"
-    );
-
-    ctx.fillStyle = halo;
-
-    ctx.beginPath();
-    ctx.arc(0, -45, 150, 0, TWO_PI);
-    ctx.fill();
-
-
-    // Main transparent membrane
-    bellPath(radius, pulse);
-
-    const membrane = ctx.createLinearGradient(
-        0, -130,
-        0, 35
-    );
-
-    membrane.addColorStop(
-        0,
-        "rgba(150,185,255,0.22)"
-    );
-
-    membrane.addColorStop(
-        0.3,
-        "rgba(100,145,255,0.10)"
-    );
-
-    membrane.addColorStop(
-        0.75,
-        "rgba(170,215,255,0.19)"
-    );
-
-    membrane.addColorStop(
-        1,
-        "rgba(220,245,255,0.36)"
-    );
-
-    ctx.fillStyle = membrane;
-    ctx.fill();
-
-    ctx.strokeStyle =
-        "rgba(200,230,255,0.72)";
-
-    ctx.lineWidth = 1.5;
-    ctx.shadowColor = "#8dbdff";
-    ctx.shadowBlur = 14;
-
-    ctx.stroke();
-
-    ctx.shadowBlur = 0;
-
-
-    // Inner transparent layers
-    for (let layer = 0; layer < 5; layer++) {
-
-        const r = radius - layer * 7;
-
-        ctx.beginPath();
-
-        ctx.moveTo(-r, -layer * 2);
-
-        ctx.bezierCurveTo(
-            -r * 0.75,
-            -105 - layer * 3,
-            r * 0.75,
-            -105 - layer * 3,
-            r,
-            -layer * 2
-        );
-
-        ctx.strokeStyle =
-            `rgba(190,215,255,${0.12 + layer * 0.025})`;
-
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
-    }
-
-
-    // Internal veins
-    for (let i = -10; i <= 10; i++) {
-
-        const a = i / 10;
-
-        ctx.beginPath();
-
-        ctx.moveTo(a * 12, 12);
-
-        ctx.bezierCurveTo(
-            a * 25,
-            -25,
-            a * 85,
-            -95,
-            a * 110,
-            -15
-        );
-
-        ctx.strokeStyle =
-            "rgba(205,230,255,0.22)";
-
-        ctx.lineWidth = 0.7;
-
-        ctx.stroke();
-    }
-
-
-    // Bright lower edge
-    ctx.beginPath();
-
-    ctx.moveTo(-radius, 0);
-
-    ctx.quadraticCurveTo(
-        0,
-        35 + pulse * 70,
-        radius,
-        0
-    );
-
-    ctx.strokeStyle =
-        "rgba(225,245,255,0.8)";
-
-    ctx.lineWidth = 2;
-
-    ctx.shadowBlur = 15;
-    ctx.shadowColor = "#a0d5ff";
-
-    ctx.stroke();
-
-
-    // Glowing center
-    const core = ctx.createRadialGradient(
-        0, 5, 0,
-        0, 5, 45
-    );
-
-    core.addColorStop(
-        0,
-        "rgba(240,250,255,0.75)"
-    );
-
-    core.addColorStop(
-        0.3,
-        "rgba(170,205,255,0.28)"
-    );
-     core.addColorStop(
-        1,
-        "rgba(100,150,255,0)"
-    );
-
-    ctx.fillStyle = core;
-
-    ctx.beginPath();
-    ctx.arc(0, 5, 45, 0, TWO_PI);
-    ctx.fill();
-
-    ctx.restore();
-}
-
-
-// ==========================================
-// MOVING TENTACLES
-// ==========================================
-
-const tentacles = [];
-
-for (let i = 0; i < 48; i++) {
-
-    tentacles.push({
-        x: random(-105, 105),
-        length: random(190, 460),
-        amplitude: random(10, 35),
-        phase: random(0, TWO_PI),
-        speed: random(0.012, 0.027),
-        opacity: random(0.12, 0.45),
-        width: random(0.35, 1.1)
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
     });
 }
 
 
-// Find a point on a tentacle
-function tentaclePoint(t, progress) {
+/* =================================
+   PAPER RUSTLING SOUND
+   Generated using Web Audio API
+================================= */
 
-    const y = 12 + t.length * progress;
+let audioContext;
 
-    const sway =
-        Math.sin(
-            time * t.speed +
-            progress * 5 +
-            t.phase
-        ) *
-        t.amplitude *
-        progress;
-const drift =
-        progress * progress * 30;
+function playPaperSound() {
 
-    return {
-        x: t.x + sway + drift,
-        y: y
-    };
-}
+    try {
 
+        const AudioContext =
+            window.AudioContext || window.webkitAudioContext;
 
-// Draw tentacles
-function drawTentacles() {
+        if (!AudioContext) return;
 
-    tentacles.forEach((t, index) => {
-
-        ctx.beginPath();
-
-        for (let j = 0; j <= 45; j++) {
-
-            const p = j / 45;
-
-            const point = tentaclePoint(t, p);
-
-            if (j === 0) {
-                ctx.moveTo(point.x, point.y);
-            } else {
-                ctx.lineTo(point.x, point.y);
-            }
+        if (!audioContext) {
+            audioContext = new AudioContext();
         }
 
-        ctx.strokeStyle =
-            `rgba(150,200,255,${t.opacity})`;
-
-        ctx.lineWidth = t.width;
-
-        ctx.shadowBlur = 5;
-        ctx.shadowColor = "#72b5ff";
-
-        ctx.stroke();
-
-
-        // Moving glowing dots
-        if (index % 3 === 0) {
-
-            const progress =
-                (time * 0.002 + index * 0.17) % 1;
-
-            const point =
-                tentaclePoint(t, progress);
-  ctx.beginPath();
-
-            ctx.arc(
-                point.x,
-                point.y,
-                1.5,
-                0,
-                TWO_PI
-            );
-
-            ctx.fillStyle =
-                "rgba(230,245,255,0.85)";
-
-            ctx.shadowBlur = 9;
-            ctx.shadowColor = "#9bd7ff";
-
-            ctx.fill();
-        }
-    });
-
-    ctx.shadowBlur = 0;
-}
-
-
-// ==========================================
-// FLOWING ORAL ARMS
-// ==========================================
-
-const arms = [];
-
-for (let i = 0; i < 7; i++) {
-
-    arms.push({
-        x: (i - 3) * 13,
-        length: random(250, 400),
-        phase: random(0, TWO_PI),
-        width: random(8, 18)
-    });
-}
-
-
-// Center position of each arm
-function armCenter(arm, p) {
-
-    return {
-        x:
-            arm.x +
-            Math.sin(
-                p * 8 +
-                time * 0.016 +
-                 arm.phase
-            ) *
-            (8 + p * 25) +
-            p * 18,
-
-        y: 10 + arm.length * p
-    };
-}
-
-
-// Draw flowing arms
-function drawArms() {
-
-    arms.forEach((arm, index) => {
-
-        const segments = 65;
-
-        ctx.beginPath();
-
-
-        // Left edge
-        for (let i = 0; i <= segments; i++) {
-
-            const p = i / segments;
-
-            const c = armCenter(arm, p);
-
-            const ripple =
-                Math.sin(
-                    p * 55 +
-                    time * 0.035 +
-                    index
-                ) *
-                arm.width *
-                (0.3 + p * 0.7);
-
-            const x =
-                c.x -
-                arm.width * (1 - p * 0.4) +
-                ripple;
-
-            if (i === 0) {
-                ctx.moveTo(x, c.y);
-            } else {
-                ctx.lineTo(x, c.y);
-            }
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
         }
 
+        const duration = 1.1;
 
-        // Right edge
-         for (let i = segments; i >= 0; i--) {
-
-            const p = i / segments;
-
-            const c = armCenter(arm, p);
-
-            const ripple =
-                Math.sin(
-                    p * 55 +
-                    time * 0.035 +
-                    index + 2
-                ) *
-                arm.width *
-                (0.3 + p * 0.7);
-
-            ctx.lineTo(
-                c.x +
-                arm.width * (1 - p * 0.4) +
-                ripple,
-                c.y
-            );
-        }
-
-        ctx.closePath();
-
-
-        // Transparent gradient
-        const gradient = ctx.createLinearGradient(
-            0, 10,
-            0, arm.length
-        );
-
-        gradient.addColorStop(
-            0,
-            "rgba(215,240,255,0.45)"
-        );
-
-        gradient.addColorStop(
-            0.35,
-            "rgba(145,185,255,0.24)"
-        );
-
-        gradient.addColorStop(
-            0.7,
-            "rgba(125,145,255,0.15)"
-        );
-
-        gradient.addColorStop(
+        const buffer = audioContext.createBuffer(
             1,
-            "rgba(100,140,255,0.01)"
-                    );
+            audioContext.sampleRate * duration,
+            audioContext.sampleRate
+        );
 
-        ctx.fillStyle = gradient;
-        ctx.fill();
+        const data = buffer.getChannelData(0);
 
-        ctx.strokeStyle =
-            "rgba(185,220,255,0.28)";
+        for (let i = 0; i < data.length; i++) {
 
-        ctx.lineWidth = 0.7;
+            const fade = 1 - (i / data.length);
 
-        ctx.shadowBlur = 7;
-        ctx.shadowColor = "#8fbfff";
-
-        ctx.stroke();
-
-
-        // Inner filament
-        ctx.beginPath();
-
-        for (let i = 0; i <= segments; i++) {
-
-            const p = i / segments;
-
-            const c = armCenter(arm, p);
-
-            if (i === 0) {
-                ctx.moveTo(c.x, c.y);
-            } else {
-                ctx.lineTo(c.x, c.y);
-            }
+            data[i] =
+                (Math.random() * 2 - 1) * fade;
         }
 
-        ctx.strokeStyle =
-            "rgba(220,240,255,0.24)";
+        const source = audioContext.createBufferSource();
 
-        ctx.lineWidth = 0.8;
+        source.buffer = buffer;
 
-        ctx.stroke();
-    });
+        const filter = audioContext.createBiquadFilter();
 
-    ctx.shadowBlur = 0;
-}
+        filter.type = "bandpass";
+        filter.frequency.value = 1800;
+        filter.Q.value = 0.6;
 
+        const gain = audioContext.createGain();
 
-// ==========================================
-// SPARKLING LIGHTS
-// ==========================================
-
-const sparkles = [];
-
-for (let i = 0; i < 65; i++) {
-
-    sparkles.push({
-        x: random(-170, 170),
-        y: random(-90, 450),
-        size: random(0.4, 2),
-        phase: random(0, TWO_PI)
-    });
-}
-
-
-function drawSparkles() {
-
-    sparkles.forEach(s => {
-
-        const x =
-            s.x +
-            Math.sin(time * 0.015 + s.phase) * 6;
-
-        const y =
-            s.y +
-            Math.cos(time * 0.01 + s.phase) * 5;
-
-        const alpha =
-            0.2 +
-            0.6 *
-            (
-                0.5 +
-                0.5 *
-                Math.sin(
-                    time * 0.035 +
-                    s.phase
-                )
-            );
-
-        ctx.beginPath();
-
-        ctx.arc(
-            x,
-            y,
-            s.size,
-            0,
-            TWO_PI
+        gain.gain.setValueAtTime(
+            0.0001,
+            audioContext.currentTime
         );
 
-        ctx.fillStyle =
-            `rgba(220,240,255,${alpha})`;
+        gain.gain.linearRampToValueAtTime(
+            0.18,
+            audioContext.currentTime + 0.1
+        );
 
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = "#a8d5ff";
+        gain.gain.exponentialRampToValueAtTime(
+            0.0001,
+            audioContext.currentTime + duration
+        );
 
-function animate() {
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioContext.destination);
 
-    ctx.clearRect(0, 0, W, H);
+        source.start();
 
-    time++;
+    } catch (error) {
 
-    // Background particles start immediately
-    drawParticles();
+        console.log("Paper sound unavailable:", error);
 
-
-    // Time since page loaded
-    const elapsed =
-        performance.now() - startTime;
-
-
-    // Entrance progress (0 to 1)
-    let progress =
-        (elapsed - entranceDelay) /
-        entranceDuration;
-
-    progress = Math.max(
-        0,
-        Math.min(progress, 1)
-    );
+    }
+}
 
 
-    // Smooth entrance
-    const smooth =
-        progress * progress *
-        (3 - 2 * progress);
+/* =================================
+   FIRST PAGE: OPEN GIFT
+================================= */
 
+let giftOpened = false;
 
-    // Jellyfish final position
-    const targetY = H * 0.29;
+giftButton.addEventListener("click", async () => {
 
+    if (giftOpened) return;
 
-    // Jellyfish starts below screen
-    const startY = H + 500;
+    giftOpened = true;
 
-    // Rising position
-    const entranceY =
-        startY +
-        (targetY - startY) * smooth;
+    giftButton.style.animation = "none";
 
+    giftButton.style.transform = "scale(1.2)";
 
-    // Normal floating
-    let floatX = 0;
-    let floatY = 0;
+    giftButton.style.opacity = "0";
 
-    if (progress >= 1) {
+    // Start Christmas music after user interaction
+    try {
 
-        const floatingTime =
-            (elapsed -
-            entranceDelay -
-            entranceDuration) / 1000;
+        music.volume = 0.35;
 
-        floatX =
-            Math.sin(floatingTime * 0.5) * 12;
+        await music.play();
 
-        floatY =
-            Math.sin(floatingTime * 0.9) * 15;
+    } catch (error) {
+
+        console.log("Music could not autoplay:", error);
+
     }
 
+    setTimeout(() => {
 
-    // Responsive size
-    const scale = Math.min(
-        W / 480,
-        H / 750,
-        1.05
-    );
+        showPage(surprisePage);
 
+        letterButton.classList.remove("hidden");
 
-    // Show jellyfish after 2 seconds
-    if (elapsed >= entranceDelay) {
+    }, 650);
 
-        ctx.save();
-
-        ctx.translate(
-            W / 2 + floatX,
-            entranceY + floatY
-        );
-
-        ctx.scale(scale, scale);
+});
 
 
-        // Gentle rotation
-        ctx.rotate(
-             Math.sin(time * 0.008) * 0.045
-        );
+/* =================================
+   SECOND PAGE: SHOW LETTER
+================================= */
+
+let letterOpened = false;
+
+letterButton.addEventListener("click", () => {
+
+    if (letterOpened) return;
+
+    letterOpened = true;
+
+    showPage(letterPage);
+
+    // Play paper unwrapping sound
+    playPaperSound();
+
+    // Open envelope after a short pause
+    setTimeout(() => {
+
+        envelope.classList.add("open");
+
+    }, 300);
+
+    // Show final message after 10 seconds
+    setTimeout(() => {
+
+        backMessage.classList.remove("hidden");
+
+        backButton.classList.remove("hidden");
+
+    }, 10000);
+
+});
 
 
-        // Draw jellyfish
-        drawTentacles();
+/* =================================
+   BACK BUTTON
+================================= */
 
-        drawArms();
+backButton.addEventListener("click", () => {
 
-        drawBell();
+    music.pause();
 
-        drawSparkles();
+    music.currentTime = 0;
 
-        ctx.restore();
-    }
+    envelope.classList.remove("open");
 
+    backMessage.classList.add("hidden");
 
-    requestAnimationFrame(animate);
-}
+    backButton.classList.add("hidden");
 
+    letterButton.classList.add("hidden");
 
-// Start animation
-animate();
+    letterOpened = false;
+    giftOpened = false;
+
+    giftButton.style.animation = "";
+    giftButton.style.transform = "";
+    giftButton.style.opacity = "";
+
+    showPage(welcomePage);
+
+});
